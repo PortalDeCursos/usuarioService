@@ -18,14 +18,13 @@ public class ProcessarImagem {
 
     private final Tika tika = new Tika();
 
-    /** Valida que o arquivo é PNG pelo conteúdo e devolve os bytes redimensionados. */
     public byte[] paraPng(MultipartFile arquivo, int lado, long maxBytes)   {
-        // Erro de programação do chamador: não é culpa do usuário final
+
         if (lado <= 0) {
             throw new IllegalArgumentException("A dimensão deve ser positiva");
         }
 
-        // Erros de entrada do cliente
+
         if (arquivo == null || arquivo.isEmpty()) {
             throw new imagemInvalidaException("Nenhum arquivo foi enviado");
         }
@@ -51,7 +50,7 @@ public class ProcessarImagem {
                     .toOutputStream(saida);
             return saida.toByteArray();
         } catch (IOException e) {
-            // Falha ao decodificar: o Thumbnailator costuma lançar IIOException (subclasse de IOException)
+
             throw new imagemInvalidaException("Não foi possível processar a imagem enviada", e);
         }
     }
