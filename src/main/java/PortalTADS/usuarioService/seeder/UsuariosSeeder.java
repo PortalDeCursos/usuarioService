@@ -36,9 +36,6 @@ public class UsuariosSeeder implements CommandLineRunner {
     private static final int TOTAL_ALUNOS = 220;
     private static final int TOTAL_PROFESSORES = 40;
 
-    private static final long CURSO_EMAILS_REAIS = 1L;
-
-
     private static final long SEMENTE = 42L;
 
     @Value("${app.upload-dir}")
@@ -67,31 +64,31 @@ public class UsuariosSeeder implements CommandLineRunner {
                 "Administrador", "silva.neto1@escolar.ifrn.edu.br", RoleUsuario.ADMIN);
         garantirFoto(admin, fotoDo(0));
 
-        for (int c = 1; c <= TOTAL_CURSOS; c++) {
-            String email = (c == 1) ? "pjpedro150@gmail.com" : "coordenador" + c + DOMINIO;
+        for (int c = 2; c <= TOTAL_CURSOS; c++) {
+            String email = "coordenador" + c + DOMINIO;
             UsuarioEntity usuario = obterOuCriarUsuario(
                     "Coordenador " + c, email, RoleUsuario.COORDENADOR);
             garantirFoto(usuario, fotoDo(c));
 
-            long cursoId = cursoDoCoordenador(c);
+            long cursoId = c;
             TitulacaoProfessor titulacao = sortearTitulacao(random, titulacoes);
             ProfessorEntity professor = garantirProfessor(
                     usuario, cursoId, titulacao, "Coordenador do curso " + cursoId);
             garantirCoordenador(professor, cursoId);
         }
 
-        for (int j = 1; j <= TOTAL_PROFESSORES; j++) {
-            String email = (j == 1) ? "pjpedro158@gmail.com" : "professor" + j + DOMINIO;
+        for (int j = 2; j <= TOTAL_PROFESSORES; j++) {
+            String email = "professor" + j + DOMINIO;
             UsuarioEntity usuario = obterOuCriarUsuario(
                     "Professor " + j, email, RoleUsuario.PROFESSOR);
             garantirFoto(usuario, fotoDo(j));
 
             TitulacaoProfessor titulacao = sortearTitulacao(random, titulacoes);
-            garantirProfessor(usuario, cursoDoProfessor(j), titulacao, "Professor de teste");
+            garantirProfessor(usuario, j, titulacao, "Professor de teste");
         }
 
-        for (int i = 1; i <= TOTAL_ALUNOS; i++) {
-            String email = (i == 1) ? "pjpedro152@gmail.com" : "aluno" + i + DOMINIO;
+        for (int i = 2; i <= TOTAL_ALUNOS; i++) {
+            String email = "aluno" + i + DOMINIO;
             UsuarioEntity usuario = obterOuCriarUsuario(
                     "Aluno " + i, email, RoleUsuario.ALUNO);
             garantirFoto(usuario, fotoDo(i));
@@ -135,23 +132,13 @@ public class UsuariosSeeder implements CommandLineRunner {
         return fotos[indice % fotos.length];
     }
 
-
-    private long cursoDoCoordenador(int c) {
-        return (c == 1) ? CURSO_EMAILS_REAIS : c;
-    }
-
-    private long cursoDoProfessor(int j) {
-        return (j == 1) ? CURSO_EMAILS_REAIS : j;
-    }
-
     private long cursoDoAluno(int i) {
-        return (i == 1) ? CURSO_EMAILS_REAIS : ((i - 1) % TOTAL_CURSOS) + 1;
+        return ((i - 1) % TOTAL_CURSOS) + 1;
     }
 
     private TitulacaoProfessor sortearTitulacao(Random random, TitulacaoProfessor[] titulacoes) {
         return titulacoes[random.nextInt(titulacoes.length)];
     }
-    
 
     private UsuarioEntity obterOuCriarUsuario(String nome, String email, RoleUsuario role) {
         return usuarioRepository.findByEmail(email).orElseGet(() -> {
